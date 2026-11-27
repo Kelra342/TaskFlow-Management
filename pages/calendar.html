@@ -8,159 +8,646 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:'Poppins',sans-serif;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
 }
 
-body{
-background:#202124;
-color:white;
-padding:40px;
+body {
+    background: #202124;
+    color: white;
+    padding: 30px;
 }
 
-.container{
-max-width:1100px;
-margin:auto;
+.container {
+    max-width: 1150px;
+    margin: auto;
 }
 
-h1{
-margin-bottom:30px;
+/* Header & Back Button */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
 }
 
-.calendar{
-display:grid;
-grid-template-columns:repeat(7,1fr);
-gap:15px;
-}
-
-.day{
-background:#2d2f34;
-padding:20px;
-border-radius:15px;
-min-height:120px;
-}
-
-.day h3{
-margin-bottom:10px;
-color:#3b82f6;
-}
-
-.event{
-background:#3d4046;
-padding:8px;
-border-radius:8px;
-margin-top:8px;
-font-size:14px;
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
 }
 
 .back-button {
-    position: fixed;
-    top: 35px;
-    left: 35px;
-
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
     width: 44px;
     height: 44px;
-
     background: #2d2f34;
     color: white;
     border: 1px solid #4b4e54;
     border-radius: 12px;
     text-decoration: none;
-
-    transition: 0.2s ease;
-    z-index: 10;
 }
 
 .back-button:hover {
     background: #3b82f6;
     border-color: #3b82f6;
-    transform: translateX(-3px);
 }
 
-.back-button:focus-visible {
-    outline: 2px solid #93c5fd;
-    outline-offset: 3px;
+.btn {
+    background: #2d2f34;
+    color: white;
+    border: 1px solid #4b4e54;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
 }
 
+.btn:hover {
+    background: #3b82f6;
+    border-color: #3b82f6;
+}
 
+.btn-blue {
+    background: #3b82f6;
+    border-color: #3b82f6;
+    width: 100%;
+    padding: 10px;
+    font-weight: 500;
+}
+
+.btn-blue:hover {
+    background: #2563eb;
+}
+
+/* Today Reminder Box */
+.reminder-bar {
+    background: #2d2f34;
+    border-left: 4px solid #3b82f6;
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+/* Main 2-Column Layout */
+.main-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+}
+
+.box {
+    background: #2d2f34;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+/* Calendar Controls */
+.month-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    text-align: center;
+    color: #3b82f6;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+}
+
+.day {
+    background: #24262a;
+    padding: 10px;
+    border-radius: 12px;
+    min-height: 95px;
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+
+.day:hover {
+    border-color: #3b82f6;
+}
+
+.day.selected {
+    border-color: #3b82f6;
+    background: #2a2f3d;
+}
+
+.day.today {
+    background: #1e3a5f;
+}
+
+.day-num {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.event {
+    background: #3d4046;
+    padding: 4px 6px;
+    border-radius: 6px;
+    margin-top: 4px;
+    font-size: 11px;
+    border-left: 3px solid #3b82f6;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.event.done {
+    text-decoration: line-through;
+    opacity: 0.5;
+}
+
+/* Form & Task List */
+.form-box h3, .list-box h3 {
+    margin-bottom: 12px;
+    color: #3b82f6;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 4px;
+    color: #ccc;
+}
+
+input {
+    width: 100%;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    border: 1px solid #4b4e54;
+    background: #202124;
+    color: white;
+    font-size: 14px;
+}
+
+.task-card {
+    background: #24262a;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border-left: 4px solid #3b82f6;
+}
+
+.task-card.done {
+    opacity: 0.55;
+    text-decoration: line-through;
+}
+
+.task-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.task-details {
+    font-size: 12px;
+    color: #bbb;
+}
+
+.deadline-tag {
+    color: #f87171;
+    font-weight: 500;
+}
+
+.small-btn {
+    background: #3d4046;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 5px;
+}
+
+.small-btn.delete:hover {
+    background: #ef4444;
+}
+
+.small-btn.check:hover {
+    background: #10b981;
+}
+
+/* Mobile view */
+@media (max-width: 850px) {
+    .main-layout {
+        grid-template-columns: 1fr;
+    }
+}
 </style>
-
 </head>
 
 <body>
 
-<a href="dashboard.html"
-   class="back-button"
-   title="Back to Dashboard"
-   aria-label="Back to Dashboard">
-
-    <svg xmlns="http://www.w3.org/2000/svg"
-         width="22"
-         height="22"
-         viewBox="0 0 24 24"
-         fill="none"
-         stroke="currentColor"
-         stroke-width="2.5"
-         stroke-linecap="round"
-         stroke-linejoin="round"
-         aria-hidden="true">
-
-        <path d="M19 12H5"/>
-        <path d="m12 19-7-7 7-7"/>
-
-    </svg>
-
-</a>
-
 <div class="container">
 
-<h1>September 2026</h1>
+    <!-- Top Header -->
+    <div class="header">
+        <div class="header-left">
+            <a href="dashboard.html" class="back-button" title="Back to Dashboard">
+                &#8592;
+            </a>
+            <div>
+                <h1>TaskFlow Calendar</h1>
+                <small id="clockText" style="color: #aaa;"></small>
+            </div>
+        </div>
 
-<div class="calendar">
+        <button class="btn" onclick="enableNotifications()">🔔 Enable Reminder Popups</button>
+    </div>
 
-<div class="day">
-<h3>Mon</h3>
-<div class="event">Programming</div>
+    <!-- Today's Summary Bar -->
+    <div class="reminder-bar" id="todaySummary">
+        Loading your tasks...
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-layout">
+
+        <!-- Left Side: Calendar -->
+        <div class="box">
+            <div class="month-header">
+                <h2 id="monthTitle">September 2026</h2>
+                <div>
+                    <button class="btn" onclick="prevMonth()">Prev</button>
+                    <button class="btn" onclick="goToday()">Today</button>
+                    <button class="btn" onclick="nextMonth()">Next</button>
+                </div>
+            </div>
+
+            <div class="weekdays">
+                <div>Sun</div>
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+            </div>
+
+            <div class="calendar" id="calendarGrid"></div>
+        </div>
+
+        <!-- Right Side: Add Task & Task List -->
+        <div>
+            <!-- Add Task Form -->
+            <div class="box form-box" style="margin-bottom: 20px;">
+                <h3>Add New Task</h3>
+
+                <label>Task Name</label>
+                <input type="text" id="taskInput" placeholder="e.g., Programming Assignment">
+
+                <label>Task Date</label>
+                <input type="date" id="dateInput">
+
+                <label>Reminder Time</label>
+                <input type="time" id="timeInput">
+
+                <label>Deadline Date (Optional)</label>
+                <input type="date" id="deadlineInput">
+
+                <button class="btn btn-blue" onclick="addTask()">+ Add Task</button>
+            </div>
+
+            <!-- Selected Day Task List -->
+            <div class="box list-box">
+                <h3 id="selectedDayTitle">Tasks for Selected Day</h3>
+                <div id="taskList"></div>
+            </div>
+        </div>
+
+    </div>
+
 </div>
 
-<div class="day">
-<h3>Tue</h3>
-<div class="event">Database</div>
-</div>
+<script>
+// 1. Load saved tasks from browser storage (or start with an empty list)
+let tasks = JSON.parse(localStorage.getItem("myCalendarTasks")) || [];
 
-<div class="day">
-<h3>Wed</h3>
-<div class="event">Web Dev</div>
-</div>
+// 2. Keep track of current month, year, and selected date
+let now = new Date();
+let currentMonth = now.getMonth();
+let currentYear = now.getFullYear();
+let selectedDate = formatDate(now);
 
-<div class="day">
-<h3>Thu</h3>
-</div>
+// Set default input values to today
+document.getElementById("dateInput").value = selectedDate;
+document.getElementById("timeInput").value = "09:00";
 
-<div class="day">
-<h3>Fri</h3>
-<div class="event">ICT</div>
-</div>
+// Helper function to turn a Date object into "YYYY-MM-DD"
+function formatDate(dateObj) {
+    let year = dateObj.getFullYear();
+    let month = String(dateObj.getMonth() + 1).padStart(2, "0");
+    let day = String(dateObj.getDate()).padStart(2, "0");
+    return year + "-" + month + "-" + day;
+}
 
-<div class="day">
-<h3>Sat</h3>
-</div>
+// Save tasks to localStorage
+function saveTasks() {
+    localStorage.setItem("myCalendarTasks", JSON.stringify(tasks));
+}
 
-<div class="day">
-<h3>Sun</h3>
-</div>
+// 3. Draw the Calendar Grid
+function showCalendar() {
+    let grid = document.getElementById("calendarGrid");
+    grid.innerHTML = "";
 
-</div>
+    let months = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ];
 
-</div>
+    document.getElementById("monthTitle").innerText = months[currentMonth] + " " + currentYear;
+
+    let firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    let totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+    let todayString = formatDate(new Date());
+
+    // Add blank boxes before the 1st day of the month
+    for (let i = 0; i < firstDay; i++) {
+        let emptyBox = document.createElement("div");
+        grid.appendChild(emptyBox);
+    }
+
+    // Add boxes for each day of the month
+    for (let day = 1; day <= totalDays; day++) {
+        let dayBox = document.createElement("div");
+        dayBox.className = "day";
+
+        let dateString = formatDate(new Date(currentYear, currentMonth, day));
+
+        if (dateString === todayString) {
+            dayBox.classList.add("today");
+        }
+        if (dateString === selectedDate) {
+            dayBox.classList.add("selected");
+        }
+
+        // Day number label
+        let numberLabel = document.createElement("div");
+        numberLabel.className = "day-num";
+        numberLabel.innerText = day;
+        dayBox.appendChild(numberLabel);
+
+        // Show tasks for this specific date
+        for (let j = 0; j < tasks.length; j++) {
+            if (tasks[j].date === dateString) {
+                let eventDiv = document.createElement("div");
+                eventDiv.className = "event";
+                if (tasks[j].done) {
+                    eventDiv.classList.add("done");
+                }
+                eventDiv.innerText = tasks[j].time + " - " + tasks[j].title;
+                dayBox.appendChild(eventDiv);
+            }
+        }
+
+        // Click a day to select it
+        dayBox.onclick = function() {
+            selectedDate = dateString;
+            document.getElementById("dateInput").value = dateString;
+            showCalendar();
+            showTasksForDay();
+        };
+
+        grid.appendChild(dayBox);
+    }
+
+    updateTodaySummary();
+}
+
+// 4. Add a New Task
+function addTask() {
+    let title = document.getElementById("taskInput").value.trim();
+    let date = document.getElementById("dateInput").value;
+    let time = document.getElementById("timeInput").value;
+    let deadline = document.getElementById("deadlineInput").value;
+
+    if (title === "" || date === "" || time === "") {
+        alert("Please enter a task name, date, and time!");
+        return;
+    }
+
+    let newTask = {
+        id: Date.now(),
+        title: title,
+        date: date,
+        time: time,
+        deadline: deadline,
+        done: false,
+        reminded: false
+    };
+
+    tasks.push(newTask);
+    saveTasks();
+
+    // Clear the text inputs
+    document.getElementById("taskInput").value = "";
+    document.getElementById("deadlineInput").value = "";
+
+    // Select that date and refresh screen
+    selectedDate = date;
+    showCalendar();
+    showTasksForDay();
+}
+
+// 5. Show Tasks in the Right Panel for the Clicked Date
+function showTasksForDay() {
+    let list = document.getElementById("taskList");
+    document.getElementById("selectedDayTitle").innerText = "Tasks on " + selectedDate;
+    list.innerHTML = "";
+
+    let found = false;
+
+    for (let i = 0; i < tasks.length; i++) {
+        let task = tasks[i];
+
+        // Show if scheduled on this date OR if deadline is on this date
+        if (task.date === selectedDate || task.deadline === selectedDate) {
+            found = true;
+
+            let card = document.createElement("div");
+            card.className = "task-card";
+            if (task.done) {
+                card.classList.add("done");
+            }
+
+            let deadlineText = "";
+            if (task.deadline !== "") {
+                deadlineText = "<br><span class='deadline-tag'>Deadline: " + task.deadline + "</span>";
+            }
+
+            card.innerHTML =
+                "<div class='task-top'>" +
+                    "<strong>" + task.title + "</strong>" +
+                    "<div>" +
+                        "<button class='small-btn check' onclick='toggleDone(" + task.id + ")'>✓</button>" +
+                        "<button class='small-btn delete' onclick='deleteTask(" + task.id + ")'>✕</button>" +
+                    "</div>" +
+                "</div>" +
+                "<div class='task-details'>" +
+                    "Time: " + task.time +
+                    deadlineText +
+                "</div>";
+
+            list.appendChild(card);
+        }
+    }
+
+    if (!found) {
+        list.innerHTML = "<p style='color: #999; font-size: 13px;'>No tasks for this day.</p>";
+    }
+}
+
+// Mark task as completed
+function toggleDone(id) {
+    for (let i = 0; i < tasks.length; i++) {
+        if (tasks[i].id === id) {
+            tasks[i].done = !tasks[i].done;
+        }
+    }
+    saveTasks();
+    showCalendar();
+    showTasksForDay();
+}
+
+// Delete a task
+function deleteTask(id) {
+    let updatedList = [];
+    for (let i = 0; i < tasks.length; i++) {
+        if (tasks[i].id !== id) {
+            updatedList.push(tasks[i]);
+        }
+    }
+    tasks = updatedList;
+    saveTasks();
+    showCalendar();
+    showTasksForDay();
+}
+
+// Month Navigation Buttons
+function prevMonth() {
+    currentMonth--;
+    if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+    }
+    showCalendar();
+}
+
+function nextMonth() {
+    currentMonth++;
+    if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+    }
+    showCalendar();
+}
+
+function goToday() {
+    let today = new Date();
+    currentMonth = today.getMonth();
+    currentYear = today.getFullYear();
+    selectedDate = formatDate(today);
+    document.getElementById("dateInput").value = selectedDate;
+    showCalendar();
+    showTasksForDay();
+}
+
+// Update the top summary banner
+function updateTodaySummary() {
+    let todayString = formatDate(new Date());
+    let todayCount = 0;
+    let deadlineCount = 0;
+
+    for (let i = 0; i < tasks.length; i++) {
+        if (!tasks[i].done) {
+            if (tasks[i].date === todayString) {
+                todayCount++;
+            }
+            if (tasks[i].deadline === todayString) {
+                deadlineCount++;
+            }
+        }
+    }
+
+    document.getElementById("todaySummary").innerText =
+        "Today (" + todayString + "): You have " + todayCount + " task(s) scheduled and " + deadlineCount + " deadline(s) due.";
+}
+
+// 6. Reminder System (checks every second)
+function enableNotifications() {
+    if ("Notification" in window) {
+        Notification.requestPermission().then(function(permission) {
+            if (permission === "granted") {
+                alert("Desktop reminders enabled!");
+            }
+        });
+    } else {
+        alert("Your browser does not support desktop notifications.");
+    }
+}
+
+function checkReminders() {
+    let current = new Date();
+    document.getElementById("clockText").innerText = current.toLocaleString();
+
+    let todayString = formatDate(current);
+    let hours = String(current.getHours()).padStart(2, "0");
+    let minutes = String(current.getMinutes()).padStart(2, "0");
+    let currentTime = hours + ":" + minutes;
+
+    for (let i = 0; i < tasks.length; i++) {
+        let task = tasks[i];
+
+        if (!task.done && !task.reminded && task.date === todayString && task.time === currentTime) {
+            task.reminded = true;
+            saveTasks();
+
+            let message = "Reminder: " + task.title + " (" + task.time + ")";
+            if (task.deadline !== "") {
+                message += "\nDeadline: " + task.deadline;
+            }
+
+            // Show desktop popup if allowed, plus browser alert
+            if ("Notification" in window && Notification.permission === "granted") {
+                new Notification("TaskFlow Reminder", { body: message });
+            }
+            alert(message);
+        }
+    }
+}
+
+// Run when page opens
+showCalendar();
+showTasksForDay();
+checkReminders();
+setInterval(checkReminders, 1000);
+</script>
 
 </body>
-</html>
+</html> 
