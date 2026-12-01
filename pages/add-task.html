@@ -1,225 +1,302 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Add Task | TaskFlow</title>
-
-<link
-    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-    rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Poppins', sans-serif;
+:root{
+  --bg:#17191d; --panel:#21242a; --field:#2b2f36; --line:#383d46;
+  --text:#eceff4; --muted:#9aa3b2; --accent:#4f8cff; --accent-h:#3a76ec;
+  --high:#ff6b6b; --med:#f5b84b; --low:#4fc38a; --danger:#ff6b6b;
 }
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+.topbar{display:flex;align-items:center;gap:14px;padding:18px 32px;border-bottom:1px solid var(--line);background:var(--panel)}
+.back{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;color:var(--text);text-decoration:none;transition:.15s}
+.back:hover{background:var(--accent);border-color:var(--accent)}
+.topbar h1{font-size:18px;font-weight:600}
+.topbar p{color:var(--muted);font-size:12px}
+.topbar .link{margin-left:auto;color:var(--accent);text-decoration:none;font-weight:500}
+.topbar .link:hover{text-decoration:underline}
+:focus-visible{outline:2px solid #9cc0ff;outline-offset:2px}
 
-body {
-    background: #202124;
-    color: white;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 90px 20px 30px;
+.layout{display:grid;grid-template-columns:380px 1fr;gap:24px;max-width:1100px;margin:28px auto;padding:0 24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px}
+.card h2{font-size:16px;font-weight:600;margin-bottom:16px}
+.form{position:sticky;top:20px}
+label{display:block;margin-top:14px;font-size:12px;font-weight:500;color:var(--muted)}
+label b{color:var(--danger)}
+input,textarea,select{width:100%;margin-top:6px;padding:11px 12px;background:var(--field);border:1px solid var(--line);border-radius:9px;color:var(--text);font-size:14px}
+textarea{resize:vertical;min-height:84px}
+input::placeholder,textarea::placeholder{color:#707989}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+input[type=date]{color-scheme:dark}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--danger);font-size:12px;margin-top:6px;min-height:16px}
+.actions{display:flex;gap:10px;margin-top:20px}
+.btn{flex:1;padding:12px;border:0;border-radius:9px;font-weight:500;font-size:14px;cursor:pointer;color:#fff;background:var(--accent);transition:.15s}
+.btn:hover{background:var(--accent-h)}
+.btn.ghost{background:var(--field);border:1px solid var(--line)}
+.btn.ghost:hover{background:#363b44}
+.editing{display:none;margin-bottom:12px;padding:8px 12px;border-radius:8px;background:#27344d;color:#a9c6ff;font-size:12px}
+.form.is-edit .editing{display:block}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat strong{display:block;font-size:22px;font-weight:600}
+.stat span{font-size:12px;color:var(--muted)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tools input{margin:0;flex:1;min-width:160px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:13px}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.list{display:grid;gap:10px}
+.task{display:grid;grid-template-columns:4px 1fr auto;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 0;overflow:hidden}
+.bar{background:var(--med)}
+.task.High .bar{background:var(--high)} .task.Low .bar{background:var(--low)}
+.task.Completed .name{text-decoration:line-through;color:var(--muted)}
+.name{font-weight:600;overflow-wrap:anywhere}
+.desc{color:var(--muted);font-size:13px;margin-top:4px;overflow-wrap:anywhere;max-width:60ch}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.tag{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--field);border:1px solid var(--line)}
+.tag.High{color:var(--high)} .tag.Medium{color:var(--med)} .tag.Low{color:var(--low)}
+.tag.late{color:var(--danger);border-color:var(--danger)}
+.meta select{width:auto;margin:0;padding:3px 8px;font-size:12px;border-radius:999px}
+.side{display:flex;flex-direction:column;gap:6px;justify-content:center}
+.mini{padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--text);cursor:pointer;font-size:12px}
+.mini:hover{background:#363b44}
+.mini.del{color:var(--danger)} .mini.del:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.empty{text-align:center;padding:44px 20px;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#2f6f4e;color:#fff;padding:11px 20px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.toast.bad{background:#8a3a3a}
+.banner{background:#4a2a2a;color:#ffc9c9;padding:12px 32px}
+
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr}.form{position:static}
+  .topbar{padding:14px 18px}.stats{grid-template-columns:repeat(2,1fr)}
+  .task{grid-template-columns:4px 1fr}.side{flex-direction:row;grid-column:2;padding-bottom:4px}
 }
-
-.container {
-    width: 100%;
-    max-width: 600px;
-    background: #2d2f34;
-    padding: 40px;
-    border-radius: 20px;
-}
-
-h1 {
-    margin-bottom: 24px;
-}
-
-input,
-textarea,
-select {
-    width: 100%;
-    padding: 15px;
-    margin-top: 15px;
-    background: #3d4046;
-    border: 1px solid #555c65;
-    border-radius: 10px;
-    color: white;
-}
-
-input::placeholder,
-textarea::placeholder {
-    color: #bfc4cc;
-}
-
-input:focus,
-textarea:focus,
-select:focus {
-    outline: 2px solid #6ea6ff;
-}
-
-button {
-    width: 100%;
-    margin-top: 25px;
-    padding: 15px;
-    background: #3b82f6;
-    border: none;
-    border-radius: 10px;
-    color: white;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #2563eb;
-}
-
-.cancel-btn {
-    background: #454b55;
-}
-
-.cancel-btn:hover {
-    background: #585e69;
-}
-
-/* BACK ARROW */
-
-.back-button {
-    position: fixed;
-    top: 35px;
-    left: 35px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 44px;
-    height: 44px;
-
-    background: #2d2f34;
-    color: white;
-    border: 1px solid #4b4e54;
-    border-radius: 12px;
-    text-decoration: none;
-
-    transition: 0.2s;
-    z-index: 10;
-}
-
-.back-button:hover {
-    background: #3b82f6;
-    border-color: #3b82f6;
-    transform: translateX(-3px);
-}
-
-.back-button:focus-visible {
-    outline: 2px solid #93c5fd;
-    outline-offset: 3px;
-}
-
-@media (max-width: 600px) {
-
-    .container {
-        padding: 25px;
-    }
-
-    .back-button {
-        top: 17px;
-        left: 17px;
-    }
-}
-
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-
 <script src="../js/taskflow-store.js" defer></script>
-<script src="../js/taskflow-pages.js" defer></script>
-
 </head>
-
 <body>
 
-<!-- BACK TO TASK MANAGEMENT -->
+<header class="topbar">
+  <a href="tasks.html" class="back" title="Back to Task Management" aria-label="Back to Task Management">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+  </a>
+  <div><h1>Add Task</h1><p>Create, update, and track your tasks</p></div>
+  <a class="link" href="tasks.html">Open Task Management</a>
+</header>
+<div id="banner" class="banner" hidden>Hindi ma-load ang ../js/taskflow-store.js. Check ang file path.</div>
 
-<a href="tasks.html"
-   class="back-button"
-   title="Back to Task Management"
-   aria-label="Back to Task Management">
+<main class="layout">
 
-    <svg width="22"
-         height="22"
-         viewBox="0 0 24 24"
-         fill="none"
-         stroke="currentColor"
-         stroke-width="2.5"
-         stroke-linecap="round"
-         stroke-linejoin="round">
+  <section class="card form" id="formCard" aria-labelledby="formTitle">
+    <h2 id="formTitle">New task</h2>
+    <div class="editing" id="editing">Editing a saved task</div>
 
-        <path d="M19 12H5"/>
-        <path d="m12 19-7-7 7-7"/>
+    <form id="taskForm" novalidate>
+      <label for="title">Task title <b>*</b></label>
+      <input id="title" type="text" maxlength="120" placeholder="e.g. Finish project report" autocomplete="off">
+      <div class="err" id="titleErr" role="alert"></div>
 
-    </svg>
+      <label for="desc">Description</label>
+      <textarea id="desc" placeholder="Add details, notes, or links"></textarea>
 
-</a>
+      <div class="row">
+        <div>
+          <label for="priority">Priority</label>
+          <select id="priority"><option>High</option><option selected>Medium</option><option>Low</option></select>
+        </div>
+        <div>
+          <label for="status">Status</label>
+          <select id="status"><option>Pending</option><option>In Progress</option><option>Completed</option></select>
+        </div>
+      </div>
 
-<div class="container">
+      <label for="due">Deadline</label>
+      <input id="due" type="date">
 
-    <h1>Add New Task</h1>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="resetBtn">Clear</button>
+        <button type="submit" class="btn" id="saveBtn">Save task</button>
+      </div>
+    </form>
+  </section>
 
-    <input type="text"
-           placeholder="Task Title"
-           maxlength="120"
-           aria-label="Task Title"
-           required>
-
-    <textarea placeholder="Description"
-              aria-label="Description"></textarea>
-
-    <select aria-label="Priority">
-
-        <option>High</option>
-        <option selected>Medium</option>
-        <option>Low</option>
-
-    </select>
-
-    <input type="date"
-           aria-label="Deadline">
-
-    <select aria-label="Status">
-
-        <option>Pending</option>
-        <option>In Progress</option>
-        <option>Completed</option>
-
-    </select>
-
-    <div class="buttons">
-
-        <button type="button">
-            Save Task
-        </button>
-
-        <a href="tasks.html">
-
-            <button type="button" class="cancel-btn">
-                Cancel
-            </button>
-
-        </a>
-
+  <section aria-label="Your tasks">
+    <div class="stats" id="stats"></div>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search tasks" aria-label="Search tasks">
+      <div class="chips" id="chips"></div>
     </div>
+    <div class="list" id="list"></div>
+  </section>
 
-</div>
+</main>
+<div class="toast" id="toast" role="status"></div>
 
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+  const S = window.TaskFlowStore;
+  const $ = id => document.getElementById(id);
+  if (!S) { $("banner").hidden = false; return; }
+
+  const f = { title:$("title"), desc:$("desc"), priority:$("priority"), status:$("status"), due:$("due") };
+  let editId = null, filter = "All", query = "", toastTimer;
+
+  function today() {
+    const d = new Date(), p = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function toast(msg, bad) {
+    const t = $("toast");
+    t.textContent = msg; t.className = "toast show" + (bad ? " bad" : "");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = "toast", 2200);
+  }
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function fmt(s) {
+    return S.parseDay(s).toLocaleDateString(undefined, { month:"short", day:"numeric", year:"numeric" });
+  }
+
+  /* ---------- form ---------- */
+  function resetForm() {
+    editId = null;
+    $("taskForm").reset();
+    f.priority.value = "Medium";
+    $("titleErr").textContent = "";
+    $("formCard").classList.remove("is-edit");
+    $("formTitle").textContent = "New task";
+    $("saveBtn").textContent = "Save task";
+    $("resetBtn").textContent = "Clear";
+  }
+  function startEdit(t) {
+    editId = t.id;
+    f.title.value = t.title; f.desc.value = t.description || "";
+    f.priority.value = t.priority; f.status.value = t.status; f.due.value = t.dueDate || "";
+    $("titleErr").textContent = "";
+    $("formCard").classList.add("is-edit");
+    $("formTitle").textContent = "Edit task";
+    $("saveBtn").textContent = "Update task";
+    $("resetBtn").textContent = "Cancel edit";
+    $("formCard").scrollIntoView({ behavior:"smooth", block:"nearest" });
+    f.title.focus();
+  }
+
+  $("taskForm").addEventListener("submit", e => {
+    e.preventDefault();
+    if (!f.title.value.trim()) {
+      $("titleErr").textContent = "Maglagay ng task title para ma-save.";
+      f.title.focus(); return;
+    }
+    const data = {
+      title:f.title.value, description:f.desc.value, priority:f.priority.value,
+      status:f.status.value, dueDate:f.due.value
+    };
+    try {
+      if (editId) { S.update(editId, data); toast("Task updated"); }
+      else { S.add(data); toast("Task saved"); }
+      resetForm();
+    } catch (err) { toast(err.message, true); }
+  });
+  f.title.addEventListener("input", () => $("titleErr").textContent = "");
+  $("resetBtn").addEventListener("click", resetForm);
+
+  /* ---------- list ---------- */
+  const FILTERS = ["All", "Pending", "In Progress", "Completed"];
+  FILTERS.forEach(name => {
+    const b = el("button", "chip", name);
+    b.type = "button"; b.dataset.f = name;
+    b.addEventListener("click", () => { filter = name; render(); });
+    $("chips").append(b);
+  });
+  $("search").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); render(); });
+
+  function render() {
+    const all = S.all(), now = today();
+    const late = t => t.dueDate && t.dueDate < now && t.status !== "Completed";
+
+    /* stats */
+    const stats = [
+      ["Total", all.length],
+      ["Pending", all.filter(t => t.status === "Pending").length],
+      ["In Progress", all.filter(t => t.status === "In Progress").length],
+      ["Completed", all.filter(t => t.status === "Completed").length]
+    ];
+    $("stats").replaceChildren(...stats.map(([k, v]) => {
+      const d = el("div", "stat"); d.append(el("strong", "", v), el("span", "", k)); return d;
+    }));
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.f === filter)));
+
+    /* filtered + sorted (overdue / nearest deadline first, no deadline last) */
+    const rows = all
+      .filter(t => filter === "All" || t.status === filter)
+      .filter(t => !query || (t.title + " " + (t.description || "")).toLowerCase().includes(query))
+      .sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"));
+
+    const list = $("list");
+    if (!rows.length) {
+      list.replaceChildren(el("div", "empty", all.length
+        ? "Walang tasks na tugma sa filter o search."
+        : "Wala ka pang tasks. Punan ang form para idagdag ang una mo."));
+      return;
+    }
+
+    list.replaceChildren(...rows.map(t => {
+      const card = el("article", "task " + t.priority + (t.status === "Completed" ? " Completed" : ""));
+      card.append(el("div", "bar"));
+
+      const body = el("div");
+      body.append(el("div", "name", t.title));
+      if (t.description) body.append(el("div", "desc", t.description));
+
+      const meta = el("div", "meta");
+      meta.append(el("span", "tag " + t.priority, t.priority + " priority"));
+      meta.append(el("span", "tag" + (late(t) ? " late" : ""),
+        t.dueDate ? (late(t) ? "Overdue · " : "Due ") + fmt(t.dueDate) : "No deadline"));
+
+      const sel = el("select");
+      sel.setAttribute("aria-label", "Status of " + t.title);
+      S.STATUSES.forEach(s => { const o = el("option", "", s); o.selected = s === t.status; sel.append(o); });
+      sel.addEventListener("change", () => {
+        try { S.update(t.id, { status: sel.value }); toast("Status updated"); }
+        catch (err) { toast(err.message, true); }
+      });
+      meta.append(sel);
+      body.append(meta);
+
+      const side = el("div", "side");
+      const edit = el("button", "mini", "Edit"); edit.type = "button";
+      edit.addEventListener("click", () => startEdit(t));
+      const del = el("button", "mini del", "Delete"); del.type = "button";
+      del.addEventListener("click", () => {
+        if (!confirm('Delete "' + t.title + '"?')) return;
+        S.remove(t.id);
+        if (editId === t.id) resetForm();
+        toast("Task deleted");
+      });
+      side.append(edit, del);
+
+      card.append(body, side);
+      return card;
+    }));
+  }
+
+  S.subscribe(render);
+  render();
+});
+</script>
 </body>
 </html>
