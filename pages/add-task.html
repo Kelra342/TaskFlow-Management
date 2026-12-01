@@ -93,7 +93,7 @@ input[type=date]{color-scheme:dark}
   <div><h1>Add Task</h1><p>Create, update, and track your tasks</p></div>
   <a class="link" href="tasks.html">Open Task Management</a>
 </header>
-<div id="banner" class="banner" hidden>Hindi ma-load ang ../js/taskflow-store.js. Check ang file path.</div>
+<div id="banner" class="banner" hidden>Hindi ma-load ang ../js/taskflow-store.js. Buksan ang page via http://localhost/, hindi file://.</div>
 
 <main class="layout">
 
@@ -205,11 +205,12 @@ window.addEventListener("DOMContentLoaded", function () {
       title:f.title.value, description:f.desc.value, priority:f.priority.value,
       status:f.status.value, dueDate:f.due.value
     };
-    try {
-      if (editId) { S.update(editId, data); toast("Task updated"); }
-      else { S.add(data); toast("Task saved"); }
-      resetForm();
-    } catch (err) { toast(err.message, true); }
+    const btn = $("saveBtn"), wasEdit = !!editId;
+    btn.disabled = true;
+    (wasEdit ? S.update(editId, data) : S.add(data))
+      .then(() => { toast(wasEdit ? "Task updated" : "Task saved"); resetForm(); })
+      .catch(err => toast(err.message, true))
+      .finally(() => { btn.disabled = false; });
   });
   f.title.addEventListener("input", () => $("titleErr").textContent = "");
   $("resetBtn").addEventListener("click", resetForm);
@@ -226,6 +227,8 @@ window.addEventListener("DOMContentLoaded", function () {
 
   function render() {
     const all = S.all(), now = today();
+    $("banner").hidden = !S.loadError;
+    if (S.loadError) $("banner").textContent = S.loadError + " Buksan via http://localhost/ at siguraduhing naka-run ang Apache.";
     const late = t => t.dueDate && t.dueDate < now && t.status !== "Completed";
 
     /* stats */
@@ -247,6 +250,7 @@ window.addEventListener("DOMContentLoaded", function () {
       .sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"));
 
     const list = $("list");
+    if (!S.loaded) { list.replaceChildren(el("div", "empty", "Loading tasks...")); return; }
     if (!rows.length) {
       list.replaceChildren(el("div", "empty", all.length
         ? "Walang tasks na tugma sa filter o search."
@@ -271,8 +275,9 @@ window.addEventListener("DOMContentLoaded", function () {
       sel.setAttribute("aria-label", "Status of " + t.title);
       S.STATUSES.forEach(s => { const o = el("option", "", s); o.selected = s === t.status; sel.append(o); });
       sel.addEventListener("change", () => {
-        try { S.update(t.id, { status: sel.value }); toast("Status updated"); }
-        catch (err) { toast(err.message, true); }
+        S.update(t.id, { status: sel.value })
+          .then(() => toast("Status updated"))
+          .catch(err => { toast(err.message, true); render(); });
       });
       meta.append(sel);
       body.append(meta);
@@ -283,9 +288,9 @@ window.addEventListener("DOMContentLoaded", function () {
       const del = el("button", "mini del", "Delete"); del.type = "button";
       del.addEventListener("click", () => {
         if (!confirm('Delete "' + t.title + '"?')) return;
-        S.remove(t.id);
-        if (editId === t.id) resetForm();
-        toast("Task deleted");
+        S.remove(t.id)
+          .then(() => { if (editId === t.id) resetForm(); toast("Task deleted"); })
+          .catch(err => toast(err.message, true));
       });
       side.append(edit, del);
 
