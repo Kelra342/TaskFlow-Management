@@ -4,6 +4,34 @@
 
     const store = window.TaskFlowStore;
     const $ = id => document.getElementById(id);
+    const NOTICE_VISIBLE_MS = 5000;
+    const NOTICE_FADE_MS = 250;
+
+    function showProfileSavedNotice() {
+        const notice = $("profileSavedNotice");
+        if (!notice) return;
+
+        try {
+            if (sessionStorage.getItem("taskflow.profileSaved") !== "true") {
+                return;
+            }
+
+            sessionStorage.removeItem("taskflow.profileSaved");
+        } catch (error) {
+            console.warn("Could not read the profile confirmation notice.", error);
+            return;
+        }
+
+        notice.hidden = false;
+        window.setTimeout(() => {
+            notice.classList.add("is-hiding");
+
+            window.setTimeout(() => {
+                notice.hidden = true;
+                notice.classList.remove("is-hiding");
+            }, NOTICE_FADE_MS);
+        }, NOTICE_VISIBLE_MS - NOTICE_FADE_MS);
+    }
 
     function el(tag, className, text) {
         const node = document.createElement(tag);
@@ -573,6 +601,7 @@
 
     store.subscribe(render);
 
+    showProfileSavedNotice();
     render();
 
 })();
