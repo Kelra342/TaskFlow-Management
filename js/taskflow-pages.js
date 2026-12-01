@@ -1,267 +1,85 @@
-
-/* Connect Task Management and Add Task
-   to TaskFlow localStorage */
-
+/* TaskFlow shared store (localStorage).
+   API: all, add, update, remove, subscribe, parseDay */
 (function () {
     "use strict";
 
-    const store = window.TaskFlowStore;
+    const KEY = "taskflow.tasks.v1";
+    const PRIORITIES = ["High", "Medium", "Low"];
+    const STATUSES = ["Pending", "In Progress", "Completed"];
+    const listeners = new Set();
 
-    if (!store) return;
-
-    const current = location.pathname
-        .split("/")
-        .pop()
-        .toLowerCase();
-
-    /* ADD TASK PAGE */
-
-    if (current === "add-task.html") {
-
-        const box = document.querySelector(".container");
-
-        if (!box) return;
-
-        const title = box.querySelector(
-            'input[type="text"]'
-        );
-
-        const description = box.querySelector(
-            "textarea"
-        );
-
-        const selects = box.querySelectorAll("select");
-
-        const due = box.querySelector(
-            'input[type="date"]'
-        );
-
-        const saveButton = Array.from(
-            box.querySelectorAll("button")
-        ).find(button =>
-            /save task/i.test(button.textContent)
-        );
-
-        if (
-            !title ||
-            !description ||
-            selects.length < 2 ||
-            !due ||
-            !saveButton
-        ) return;
-
-        saveButton.removeAttribute("onclick");
-
-        saveButton.addEventListener("click", () => {
-            try {
-                store.add({
-                    title: title.value,
-                    description: description.value,
-                    priority: selects[0].value,
-                    dueDate: due.value,
-                    status: selects[1].value
-                });
-
-                location.href = "tasks.html";
-
-            } catch (error) {
-                alert(error.message);
-                title.focus();
-            }
-        });
-
-        return;
-    }
-
-    /* TASK MANAGEMENT PAGE */
-
-    if (current !== "tasks.html") return;
-
-    const table = document.querySelector("table");
-
-    if (!table) return;
-
-    let tbody = table.querySelector("tbody");
-
-    if (!tbody) {
-        tbody = document.createElement("tbody");
-        table.append(tbody);
-    }
-
-    function render() {
-
-        /* Remove old task rows */
-
-        const oldRows = [
-            ...table.querySelectorAll("tr")
-        ];
-
-        oldRows.forEach((row, index) => {
-            if (index > 0) row.remove();
-        });
-
-        tbody = table.querySelector("tbody");
-
-        if (!tbody) {
-            tbody = document.createElement("tbody");
-            table.append(tbody);
+    function read() {
+        try {
+            const data = JSON.parse(localStorage.getItem(KEY));
+            return Array.isArray(data) ? data : [];
+        } catch (e) {
+            return [];
         }
-
-        const tasks = store.all().sort(
-            (a, b) =>
-                (a.dueDate || "9999").localeCompare(
-                    b.dueDate || "9999"
-                )
-        );
-
-        if (!tasks.length) {
-            const row = tbody.insertRow();
-            const cell = row.insertCell();
-
-            cell.colSpan = 5;
-
-            cell.textContent =
-                "Wala pang tasks. Click Add Task para magsimula.";
-
-            return;
-        }
-
-        tasks.forEach(task => {
-            const tr = tbody.insertRow();
-
-            const dueText = task.dueDate
-                ? store.parseDay(task.dueDate)
-                    .toLocaleDateString(
-                        undefined,
-                        {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric"
-                        }
-                    )
-                : "—";
-
-            [
-                task.title,
-                task.priority,
-                dueText,
-                task.status
-            ].forEach(text => {
-                const cell = tr.insertCell();
-                cell.textContent = text;
-            });
-
-            const actions = tr.insertCell();
-
-            /* EDIT BUTTON */
-
-            const edit = document.createElement("button");
-
-            edit.textContent = "Edit";
-            edit.className = "edit";
-            edit.style.border = "none";
-            edit.style.cursor = "pointer";
-
-            edit.addEventListener("click", () => {
-
-                const name = prompt(
-                    "Edit task title:",
-                    task.title
-                );
-
-                if (name === null) return;
-
-                if (!name.trim()) {
-                    return alert("Kailangan ng task title.");
-                }
-
-                const newPriority = prompt(
-                    "Priority (High, Medium, Low):",
-                    task.priority
-                );
-
-                if (newPriority === null) return;
-
-                const normalizedPriority = [
-                    "High",
-                    "Medium",
-                    "Low"
-                ].find(priority =>
-                    priority.toLowerCase() ===
-                    newPriority.trim().toLowerCase()
-                );
-
-                if (!normalizedPriority) {
-                    return alert(
-                        "Choose High, Medium, or Low."
-                    );
-                }
-
-                const newDue = prompt(
-                    "Deadline (YYYY-MM-DD, blank for none):",
-                    task.dueDate || ""
-                );
-
-                if (newDue === null) return;
-
-                const newStatus = prompt(
-                    "Status (Pending, In Progress, Completed):",
-                    task.status
-                );
-
-                if (newStatus === null) return;
-
-                const normalizedStatus = [
-                    "Pending",
-                    "In Progress",
-                    "Completed"
-                ].find(status =>
-                    status.toLowerCase() ===
-                    newStatus.trim().toLowerCase()
-                );
-
-                if (!normalizedStatus) {
-                    return alert("Invalid status.");
-                }
-
-                try {
-                    store.update(task.id, {
-                        title: name,
-                        priority: normalizedPriority,
-                        dueDate: newDue.trim(),
-                        status: normalizedStatus
-                    });
-
-                } catch (error) {
-                    alert(error.message);
-                }
-            });
-
-            /* DELETE BUTTON */
-
-            const del = document.createElement("button");
-
-            del.textContent = "Delete";
-            del.className = "delete";
-            del.style.border = "none";
-            del.style.cursor = "pointer";
-
-            del.addEventListener("click", () => {
-                if (
-                    confirm(
-                        'Delete "' + task.title + '"?'
-                    )
-                ) {
-                    store.remove(task.id);
-                }
-            });
-
-            actions.append(edit, del);
-        });
     }
 
-    store.subscribe(render);
+    function write(tasks) {
+        try {
+            localStorage.setItem(KEY, JSON.stringify(tasks));
+        } catch (e) {
+            throw new Error("Hindi ma-save. Puno o naka-block ang browser storage.");
+        }
+        notify();
+    }
 
-    render();
+    function notify() {
+        listeners.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
+    }
 
+    function clean(input, base) {
+        const t = Object.assign({}, base, input);
+        t.title = String(t.title || "").trim();
+        t.description = String(t.description || "").trim();
+        t.dueDate = String(t.dueDate || "").trim();
+        if (!t.title) throw new Error("Kailangan ng task title.");
+        if (t.dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(t.dueDate)) {
+            throw new Error("Invalid deadline. Gamitin ang YYYY-MM-DD.");
+        }
+        if (!PRIORITIES.includes(t.priority)) t.priority = "Medium";
+        if (!STATUSES.includes(t.status)) t.status = "Pending";
+        return t;
+    }
+
+    window.TaskFlowStore = {
+        PRIORITIES, STATUSES,
+
+        all() { return read(); },
+
+        add(input) {
+            const task = clean(input, {});
+            task.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+            task.createdAt = new Date().toISOString();
+            const tasks = read();
+            tasks.push(task);
+            write(tasks);
+            return task;
+        },
+
+        update(id, patch) {
+            const tasks = read();
+            const i = tasks.findIndex(t => t.id === id);
+            if (i < 0) throw new Error("Hindi nahanap ang task.");
+            tasks[i] = clean(patch, tasks[i]);
+            tasks[i].id = id;
+            write(tasks);
+            return tasks[i];
+        },
+
+        remove(id) { write(read().filter(t => t.id !== id)); },
+
+        subscribe(fn) { listeners.add(fn); },
+
+        /* "YYYY-MM-DD" -> local Date (avoids timezone shift) */
+        parseDay(str) {
+            const [y, m, d] = String(str).split("-").map(Number);
+            return new Date(y, (m || 1) - 1, d || 1);
+        }
+    };
+
+    /* Sync across tabs */
+    window.addEventListener("storage", e => { if (e.key === KEY) notify(); });
 })();
