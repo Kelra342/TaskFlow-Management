@@ -26,7 +26,7 @@ color:white;
 }
 
 .container{
-width:650px;
+width:min(650px, calc(100% - 32px));
 background:#2d2f34;
 padding:40px;
 border-radius:20px;
@@ -152,35 +152,33 @@ background:#2563eb;
 
 <div class="container">
 
-<div class="avatar">
+<div class="avatar" id="profileAvatar" aria-label="Profile initials"></div>
 
-?
+<h1 id="profileHeading">Add Profile</h1>
 
-</div>
+<form id="profileForm">
+<label for="name">Name:</label>
+<input id="name" name="name" type="text" placeholder="Enter your full name" autocomplete="name" required>
 
-<h1>My Profile</h1>
+<label for="email">Email:</label>
+<input id="email" name="email" type="email" placeholder="Enter your email" autocomplete="email" required>
 
-<label>Name:</label>
-<input id="name" type="text" placeholder="Enter your full name">
+<label for="course">Course:</label>
+<input id="course" name="course" type="text" placeholder="Enter your course" required>
 
-<label>Email:</label>
-<input type="email" placeholder="Enter your email">
+<label for="section">Section:</label>
+<input id="section" name="section" type="text" placeholder="Enter your section" required>
 
-<label>Course:</label>
-<input type="text" placeholder="Enter your course">
+<button id="saveProfileButton" type="submit">
 
-<label>Section:</label>
-<input type="text" placeholder="Enter your section">
-
-<button type="button">
-
-Save Changes
+Add Profile
 
 </button>
+</form>
 
 </div>
 
-<script src="script.js"></script>
+<script src="../js/profile.js" defer></script>
 
 </body>
 </html>
