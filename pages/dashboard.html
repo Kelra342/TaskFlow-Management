@@ -1,31 +1,25 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | TaskFlow</title>
 
-    <title>Dashboard | TaskFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/dashboard.css">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com"
-          crossorigin>
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
-
-    <link rel="stylesheet" href="../css/dashboard.css">
-
-    <script src="../js/taskflow-store.js" defer></script>
-    <script src="../js/dashboard.js" defer></script>
+<script src="../js/taskflow-store.js" defer></script>
+<script src="../js/dashboard.js" defer></script>
+<script src="../js/profile.js" defer></script>
 </head>
 
 <body>
 
 <div class="app-shell">
 
-    <!-- SIDEBAR -->
+    <!-- SIDEBAR: LOGO AND NAVIGATION ONLY -->
     <aside class="sidebar">
 
         <a class="side-brand" href="../Index.html">
@@ -68,9 +62,11 @@
 
     </aside>
 
+
     <!-- MAIN DASHBOARD -->
     <main class="main-content">
 
+        <!-- HEADER -->
         <header class="topbar">
 
             <div>
@@ -84,6 +80,7 @@
 
             <div class="top-actions">
 
+                <!-- NOTIFICATION -->
                 <button type="button"
                         class="bell"
                         id="notificationButton"
@@ -98,24 +95,59 @@
                           hidden>0</span>
                 </button>
 
+                <!-- QUICK ADD TASK -->
                 <button type="button"
                         class="btn primary"
                         id="openQuickAdd">
 
                     ＋ Quick Add Task
+
                 </button>
 
+                <!-- ONE PROFILE CARD ONLY -->
+                <a href="profile.html"
+                   class="top-profile-card"
+                   id="sidebarProfileCard">
+
+                    <div class="top-profile-avatar"
+                         id="sidebarProfileAvatar">
+
+                        <span id="sidebarProfileInitials"
+                              class="sidebar-profile-initials">?</span>
+
+                        <img id="sidebarProfileImage"
+                             alt="Profile picture"
+                             hidden>
+
+                    </div>
+
+                    <div class="top-profile-info">
+
+                        <span>CURRENT LOGIN</span>
+
+                        <strong id="sidebarProfileName">
+                            Set up your profile
+                        </strong>
+
+                    </div>
+
+                </a>
+
             </div>
+
         </header>
 
-        <div class="profile-save-notice"
-             id="profileSavedNotice"
-             role="status"
-             aria-live="polite"
-             hidden>
-            <span aria-hidden="true">✓</span>
-            Changes saved successfully.
+
+        <!-- PROFILE SAVED MESSAGE -->
+        <div id="profileSavedNotice"
+             class="profile-saved-notice"
+             hidden
+             role="status">
+
+            ✓ Profile changes saved successfully!
+
         </div>
+
 
         <!-- NOTIFICATIONS -->
         <section class="notification-panel panel"
@@ -123,18 +155,23 @@
                  hidden>
 
             <div class="section-head">
+
                 <h2>Notifications</h2>
 
                 <button type="button"
                         class="text-button"
                         id="closeNotifications">
+
                     Close
+
                 </button>
+
             </div>
 
             <div id="notificationItems"></div>
 
         </section>
+
 
         <!-- LIVE STATISTICS -->
         <section class="stats-grid">
@@ -164,6 +201,7 @@
             </article>
 
         </section>
+
 
         <!-- COMPLETION PROGRESS -->
         <section class="panel progress-panel">
@@ -199,6 +237,7 @@
 
         </section>
 
+
         <!-- CHARTS -->
         <section class="two-column">
 
@@ -217,6 +256,7 @@
                 </p>
 
             </article>
+
 
             <article class="panel">
 
@@ -253,6 +293,7 @@
 
         </section>
 
+
         <!-- DEADLINES AND OVERDUE TASKS -->
         <section class="two-column">
 
@@ -272,6 +313,7 @@
 
             </article>
 
+
             <article class="panel">
 
                 <div class="section-head">
@@ -289,6 +331,7 @@
             </article>
 
         </section>
+
 
         <!-- SEARCH AND FILTERS -->
         <section class="panel">
@@ -337,6 +380,7 @@
 
         </section>
 
+
         <footer class="bottom-note">
             TaskFlow prototype • Tasks are stored in this browser.
         </footer>
@@ -344,6 +388,7 @@
     </main>
 
 </div>
+
 
 <!-- QUICK ADD AND EDIT TASK MODAL -->
 <dialog id="addTaskDialog" class="task-dialog">
@@ -358,7 +403,9 @@
                     class="icon-close"
                     id="closeQuickAdd"
                     aria-label="Close">
+
                 ✕
+
             </button>
 
         </div>
@@ -402,7 +449,9 @@
             <button type="button"
                     class="btn secondary"
                     id="cancelQuickAdd">
+
                 Cancel
+
             </button>
 
             <button type="submit" class="btn primary">
